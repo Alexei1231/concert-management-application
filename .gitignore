@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+.idea/
+*.iml
+.vite
+coverage
