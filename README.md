@@ -32,6 +32,8 @@ npm run test      # testy (Vitest)
 npm run lint      # ESLint
 npm run build     # produkční build do dist/
 npm run preview   # náhled buildu
+npm run test:e2e  # průchod scénáři TS-01–TS-06 v prohlížeči (Playwright, lokálně Microsoft Edge;
+                  # jiný prohlížeč: PW_CHANNEL=chrome npm run test:e2e)
 ```
 
 ## Nasazení

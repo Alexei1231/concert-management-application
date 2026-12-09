@@ -18,7 +18,7 @@ Testy: `src/domain/__tests__/*.test.ts` (doména), `src/components/__tests__/*.t
 | FR-12, UC03 | Sestavit vyúčtování koncertu; Vyplatit honorář převodem | `vyuctovani.ts: sestavitVyuctovani, importovatPokladnu, parsovatPokladnu, evidovatVyplatu, predatVyuctovaniKeKontrole, jeVyuctovaniZpozdene` | `components/koncert/Vyuctovani.tsx` | AC-16, AC-17, FR-12 (4×), IF-03 |
 | FR-13, UC03 | Zkontrolovat vyúčtování | `vyuctovani.ts: schvalitVyuctovani, vratitVyuctovani` | `Vyuctovani.tsx`, `pages/Majitel.tsx` | AC-18, FR-13 |
 | podpůrné | Ukončit koncert do 22:00 | `koncert.ts: ukoncitKoncert` | `Milniky.tsx` | „Ukončit koncert“ |
-| NFR-01 | – | – | `styles.css` (od 360 px) | ruční kontrola (TESTOVACI_SCENARE) |
+| NFR-01 | – | – | `styles.css` (od 360 px) | E2E „Další kontroly … NFR-01 (360 px)“ |
 | NFR-02 | – | `opravneni.ts: MATICE, overit` | `PristupOdepren`, `pages/DohodaStranka.tsx` | AC-19 (doména i UI), kap. 6.3 |
 | NFR-03 | – | `rezervace.ts: anonymizovat` (časovač 03:00) | souhlas v `RezervacniFormular.tsx` | AC-20, AC-09 |
 | NFR-04 | – | `audit.ts: zapsatAudit`, `koncert.ts: prechodKoncertu` | `components/Historie.tsx` | NFR-04 (2×) |

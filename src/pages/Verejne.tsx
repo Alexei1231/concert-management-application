@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { formatDatum, textZbyvajiciMista } from '../domain/format';
-import { rezervacePodleTokenu, volnaMista, zrusitRezervaci } from '../domain/rezervace';
+import { duvodNelzeRezervovat, rezervacePodleTokenu, volnaMista, zrusitRezervaci } from '../domain/rezervace';
 import type { Rezervace } from '../domain/types';
 import { RezervacniFormular } from '../components/RezervacniFormular';
 import { Hlaska } from '../components/spolecne';
@@ -27,6 +27,8 @@ export function VerejnyKoncert() {
     );
   }
   const kapela = stav.kapely.find((x) => x.id === k.kapela_id);
+  // FR-09/FR-10: po uzávěrce nebo u zrušeného koncertu se důvod ukáže hned, ne až po kliknutí
+  const nelze = duvodNelzeRezervovat(stav, k);
   return (
     <div className="verejna">
       <VerejnaHlavicka kdo="host" />
@@ -48,9 +50,9 @@ export function VerejnyKoncert() {
             </>
           )}
           <dt>Volná místa</dt>
-          <dd>{k.stav === 'SJEDNANO' ? textZbyvajiciMista(volnaMista(stav, k)) : '–'}</dd>
+          <dd>{nelze ? '–' : textZbyvajiciMista(volnaMista(stav, k))}</dd>
         </dl>
-        {k.stav === 'ZRUSENO' && <Hlaska typ="chyba">Koncert je zrušen.</Hlaska>}
+        {k.stav === 'ZRUSENO' ? <Hlaska typ="chyba">Koncert je zrušen.</Hlaska> : !hotovo && <Hlaska typ="info">{nelze}</Hlaska>}
         {hotovo ? (
           <Hlaska typ="ok">
             Děkujeme, rezervace je potvrzená. Kód rezervace: <strong>{hotovo.kod}</strong> ({hotovo.pocet_osob} os.). Potvrzení s odkazem pro zrušení
@@ -58,7 +60,7 @@ export function VerejnyKoncert() {
           </Hlaska>
         ) : krok === 'info' ? (
           <div className="akce">
-            <button type="button" onClick={() => setKrok('formular')} disabled={k.stav !== 'SJEDNANO'}>
+            <button type="button" onClick={() => setKrok('formular')} disabled={!!nelze}>
               Rezervovat
             </button>
           </div>

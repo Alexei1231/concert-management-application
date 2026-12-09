@@ -51,8 +51,27 @@ Knihovna `date-fns` (kterou CLAUDE.md povoluje) přidána nebyla. Výpočty v p�
   - Varování ESLint `react-refresh` vyřešeno přesunem nekomponentových exportů (`menu.ts`, `cislo.ts`).
 - **Co bylo odmítnuto:** _doplní tým (např. návrhy UI, které tým nepřijal)_
 
+## [9. 12. 2026] Průchod scénáři TS-01 až TS-06 v prohlížeči
+- **Nástroj:** Claude Code (Claude Opus 5.5) + Playwright 1.49 ovládající Microsoft Edge.
+- **Prompt:** „projdi scénáře v prohlížeči a zapiš výsledky“.
+- **Co AI vytvořila:**
+  - E2E testy `e2e/ts01-happy-path.e2e.ts` a `e2e/vyjimky.e2e.ts`, které klikají v buildnuté aplikaci podle TESTOVACI_SCENARE.md,
+  - skript `npm run test:e2e`,
+  - snímky obrazovky v `docs/screenshots/`.
+- **Nové závislosti:** `@playwright/test`, `@types/node`. Používá se nainstalovaný Edge, prohlížeč se nestahuje.
+- **Jak bylo ověřeno:** 7/7 scénářů prošlo. AI navíc prohlédla snímky obrazovky, protože testy nekontrolují vzhled.
+- **Chyby aplikace nalezené v prohlížeči (unit testy je neodhalily):**
+  - **E-1 (NFR-01):** na šířce 360 px přetékal v detailu koncertu dlouhý štítek „Vyžaduje akci: …“ (CSS `white-space: nowrap`). Opraveno v `styles.css`.
+  - **E-2:** veřejná stránka po uzávěrce dál nabízela aktivní „Rezervovat“ a volná místa; „Rezervace jsou uzavřeny“ se ukázalo až po kliknutí. Nalezeno při prohlížení snímku. Teď se důvod zobrazí hned a tlačítko je neaktivní.
+- **Chyby v testech (opraveny, nejde o chyby aplikace):**
+  - nejednoznačné selektory, například řádek „T-7“ se našel i v historii,
+  - regulární výraz pro částku: Intl odděluje tisíce nezlomitelnou mezerou.
+  - Při ladění E-1 AI nejdřív třikrát neúspěšně zkoušela chybu izolovat. Příčinou bylo, že k přetečení dochází jen ve stavu po T-1 bez odpovědi, kdy štítek obsahuje nejdelší text. Pomohlo, že test při selhání vypisuje přetékající prvky.
+- **Omezení:** průchod je automatizovaný, nejde o ruční klikání člověkem. Tým by měl scénáře projít i sám (sloupec „Ověřil tým“ v TESTOVACI_SCENARE.md).
+
 ## Co má tým ještě ověřit (kontrolní seznam pro protokol)
-- [ ] Ruční průchod TS-01 až TS-06 v nasazené aplikaci a zápis do TESTOVACI_SCENARE.md.
+- [x] Průchod TS-01 až TS-06 v prohlížeči (automatizovaně, 9. 12. 2026). Výsledky jsou v TESTOVACI_SCENARE.md.
+- [ ] Ruční průchod týmem v nasazené aplikaci a potvrzení ve sloupci „Ověřil tým“.
 - [ ] Kontrola výpočtů vyúčtování ručně proti AC-16 (5 000 Kč × 80 % = 4 000 Kč).
 - [ ] Kontrola, že texty e-mailů odpovídají TO-BE zprávám.
 - [ ] Rozhodnutí R-07, R-08, R-11: přijmout, nebo upravit?

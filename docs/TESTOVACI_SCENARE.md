@@ -2,11 +2,40 @@
 
 Podklad pro protokol ověření (happy path a výjimky). U každého scénáře jsou kroky, očekávaný výsledek, automatické pokrytí a skutečný výsledek.
 
-**Stav ověření (9. 12. 2026):** doménová část všech scénářů je pokrytá automatickými testy (`npm run test`, 80 testů, všechny prošly). Smoke test UI vykreslí všechny obrazovky pro všechny role. **Ruční průchod v prohlížeči zatím neproběhl.** Sloupec „Skutečný výsledek (ručně)“ doplní tým po ověření v nasazené aplikaci (`npm run preview` nebo GitHub Pages).
+## Jak a kdy bylo ověřeno
+
+**Datum ověření:** 9. 12. 2026
+
+**Prostředí:**
+- produkční build (`npm run build` + `vite preview`),
+- prohlížeč Microsoft Edge (Chromium) řízený nástrojem Playwright,
+- okno 1280 × 900 a pro NFR-01 360 × 800,
+- časové pásmo Europe/Prague, locale cs-CZ.
+
+**Způsob:** scénáře jsou zapsané jako E2E testy v `e2e/` (`ts01-happy-path.e2e.ts`, `vyjimky.e2e.ts`) a spouští se příkazem `npm run test:e2e`. Test kliká v prohlížeči stejně jako uživatel:
+- přepíná role,
+- posouvá simulovaný čas přes „Přejít na…“,
+- otevírá odkazy z „Odeslaných zpráv“,
+- nahrává CSV soubor.
+
+Výsledek se kontroluje na tom, co je vidět na stránce.
+
+**Výsledek:** 7/7 scénářů prošlo. Doménová část je navíc pokrytá 80 jednotkovými testy (`npm run test`).
+
+**Snímky obrazovky** z klíčových kroků jsou v [`docs/screenshots/`](screenshots/).
+
+**Upozornění pro protokol:** průchod provedla AI (Claude Code) přes automatizovaný prohlížeč. Tým by měl scénáře projít i ručně a výsledek potvrdit (sloupec „Ověřil tým“).
+
+### Chyby nalezené při průchodu v prohlížeči (opraveny)
+
+| # | Zjištění | Oprava |
+|---|---|---|
+| E-1 | **NFR-01:** při šířce 360 px přetékal v detailu koncertu štítek „Vyžaduje akci: Rozhodnout o zrušení (T-1 bez potvrzení)“ o 2 px, takže stránka šla posouvat do strany. | `styles.css`: štítek akce se smí zalomit. |
+| E-2 | Veřejná stránka koncertu po uzávěrce (nebo po datu koncertu) dál nabízela aktivní tlačítko „Rezervovat“ a počet volných míst. Hláška „Rezervace jsou uzavřeny“ se objevila až po kliknutí. AC-13 tím splněné bylo, ale chování bylo matoucí. | Hláška se zobrazí hned, tlačítko je neaktivní a volná místa se neukazují (`pages/Verejne.tsx`). |
 
 Výchozí demo data (tlačítko „Reset dat“): simulovaný čas po 8. 3. 2027 10:00.
 - **Sýrová Pětka**: koncert ve stavu Poptávka.
-- **The Pepperonis**: koncert Sjednáno na 18. 3. 2027 (cca 40 osob v rezervacích).
+- **The Pepperonis**: koncert Sjednáno na 18. 3. 2027 (43 osob ve 14 rezervacích).
 - **Mozzarella Jazz Trio**: koncert Ukončeno 7. 3. 2027 (náhradní kapela).
 - **Hlučná Garáž**: koncert Nesjednáno.
 
@@ -19,62 +48,93 @@ Okamžiky časovačů pro koncert 18. 3.:
 | Uzávěrka | 16. 3. 00:00 |
 | T-1 | 17. 3. 09:00 |
 | Lhůta T-1 | 17. 3. 12:00 |
-| Začátek koncertu | 18. 3. 19:00 |
 
-Odkazy pro kapelu a hosty se otevírají z „Odeslaných zpráv“ (odkaz „otevřít“).
+## TS-01 Happy path (od poptávky po vyúčtování) – PROŠEL
 
-## TS-01 Happy path (od poptávky po vyúčtování)
+Nový koncert kapely „Těsto Band“, termín 9. 4. 2027.
 
-| # | Role / akce | Očekávaný výsledek | Automaticky | Skutečný výsledek (ručně) |
+| # | Role / akce | Očekávaný výsledek | Skutečný výsledek (9. 12. 2026) | Ověřil tým |
 |---|---|---|---|---|
-| 1 | Koordinátor → Nová poptávka, vyplnit název a e-mail | Koncert ve stavu Poptávka (FR-01) | sjednani: FR-01 | |
-| 2 | Detail → všechna kritéria Ano, Vyhovuje → Uložit | Prověřeno (FR-02) | ui: FR-02, sjednani | |
-| 3 | Nabídnout 3 volné termíny | V Odeslaných zprávách je e-mail kapele s odkazem (FR-03) | FR-03 | |
-| 4 | Otevřít odkaz kapely, vybrat termín | Termín je v Kalendáři obsazený (AC-02) | AC-02 | |
-| 5 | Vyplnit dohodu, Předat ke schválení | Ke schválení (FR-04), majitel dostal e-mail | FR-04, UC-S1 | |
-| 6 | Role Majitel → Ke schválení → Schválit | Dohoda odeslána kapele (FR-05, FR-06) | FR-06 | |
-| 7 | Odkaz kapely → Potvrdit dohodu; otevřít odkaz znovu | Sjednáno; „Odkaz již byl použit“ (AC-05) | AC-05 | |
-| 8 | Veřejná stránka koncertu → Rezervovat; Obsluha → Telefonická rezervace | E-mail s 6místným kódem a odkazem pro zrušení (AC-12); kanál TELEFON | AC-12, FR-09 | |
-| 9 | Přejít na T-7 09:00 → odkaz kapely → Potvrdit účast | Milník T-7 Potvrzeno (FR-07) | FR-07 | |
-| 10 | Přejít na T-2 00:00 | „Rezervace jsou uzavřeny“, kuchyně má e-mail s počtem osob (AC-13, AC-14) | AC-13, AC-14 | |
-| 11 | Přejít na T-1 09:00 → kapela potvrdí příjezd | Milník T-1 Potvrzeno | AC-07 (opačná větev) | |
-| 12 | Den koncertu: Obsluha → Odbavení, označit příchod; Koordinátor → Ukončit koncert | Počet přišlých se zvýší o počet osob (AC-15); Ukončeno | AC-15, „Ukončit koncert“ | |
-| 13 | Vyúčtování: import CSV (ukázkový soubor), náklady, Uložit; výplata s dokladem; Předat ke kontrole | Honorář = 80 % vstupného (AC-16); bez dokladu nelze předat (AC-17) | AC-16, AC-17, IF-03 | |
-| 14 | Majitel → Ke kontrole → Schválit | Vyúčtováno, pole needitovatelná (AC-18) | AC-18 | |
+| 1 | Koordinátor → Nová poptávka | Stav Poptávka (FR-01) | ✔ Stav Poptávka. | |
+| 2 | Kritéria Ano, Uložit | Tlačítko neaktivní, dokud nejsou vyplněna všechna kritéria; Prověřeno (FR-02) | ✔ Tlačítko bylo neaktivní, výsledek „Vyhovuje“ se předvyplnil, stav Prověřeno. | |
+| 3 | Nabídnout 2. 4., 9. 4., 16. 4. | E-mail kapele s odkazem (FR-03) | ✔ Zobrazilo se „Čeká se, až kapela vybere termín“, e-mail je v Odeslaných zprávách. | |
+| 4 | Odkaz kapely → 9. 4. | Termín v kalendáři obsazený (AC-02) | ✔ „Termín 9. 4. 2027 je vybrán a zablokován“; v Kalendáři je řádek 9. 4. 2027 – Těsto Band. | |
+| 5 | Dohoda bez storno podmínek → Předat; pak doplnit | Odmítnuto, pole zvýrazněno (AC-03); pak Ke schválení (FR-04) | ✔ Chyba „Vyplňte storno podmínky.“ a zvýrazněné pole; po doplnění Ke schválení. | |
+| 6 | Majitel → Ke schválení → Schválit | „Vrátit“ neaktivní bez komentáře; dohoda odeslána (FR-05, FR-06) | ✔ Obojí. | |
+| 7 | Odkaz kapely → Potvrdit; znovu otevřít | Sjednáno; „Odkaz již byl použit“ (AC-05) | ✔ Obojí ([snímek](screenshots/ts01-07-odkaz-pouzit.png)). | |
+| 8 | Host: veřejná stránka → Rezervovat (2 os.); Obsluha: telefonická rezervace (3 os.) | Kód rezervace a e-mail s kódem a odkazem pro zrušení (AC-12) | ✔ 6místný kód (bez O, I, 0, 1). E-mail s kódem dorazil na zadanou adresu a obsahuje odkaz pro zrušení. Telefonická rezervace uložena. ([snímek](screenshots/ts01-08-rezervace-potvrzena.png)) | |
+| 9 | Přejít na 2. 4. 09:00 → odkaz T-7 → Potvrdit účast | Milník T-7 potvrzen (FR-07) | ✔ „Účast potvrzena.“ | |
+| 10 | Přejít na 7. 4. 00:00 | „Rezervace jsou uzavřeny“; kuchyně má e-mail s počtem osob (AC-13, AC-14) | ✔ Formulář uzavřen. E-mail „Počet hostů na koncert 9. 4. 2027: 5 osob“ odešel na adresu kuchyně. V roli Kuchyně ukazují Seznamy hostů 5 osob. ([snímek](screenshots/ts01-10-kuchyne-seznamy-hostu.png)) | |
+| 11 | Přejít na 8. 4. 09:00 → odkaz T-1 → Potvrdit příjezd | Milník T-1 potvrzen | ✔ „Příjezd potvrzen.“ | |
+| 12 | 9. 4. 18:30, Obsluha → Odbavení: hledat „testova“, Označit příchod; hledat kód | Přišlo 0 → 2 (AC-15); vyhledání bez diakritiky i podle kódu | ✔ Obojí ([snímek](screenshots/ts01-12-odbaveni.png)). Ve 22:00 Koordinátor → Ukončit koncert, stav Ukončeno. | |
+| 13 | Import CSV (vstupné 5 000, tržba 17 500), suroviny 6 000, jídlo 800; výplata | Honorář 4 000 Kč (AC-16); „Předat ke kontrole“ neaktivní bez dokladu (AC-17) | ✔ Honorář 4 000 Kč, výsledek 11 700 Kč, částka výplaty předvyplněná na 4 000. Tlačítko bylo bez dokladu neaktivní; po zaevidování výplaty s dokladem předáno. | |
+| 14 | Majitel → Ke kontrole → Schválit | Vyúčtováno, pole nelze upravit (AC-18) | ✔ „Vyúčtování je uzavřené a nelze ho upravit“, stav Vyúčtováno, v roli Koordinátor nejsou žádná editovatelná pole ([snímek](screenshots/ts01-14-vyuctovano.png)). | |
 
-Zkrácená varianta s demo daty: kroky 9–12 na koncertu The Pepperonis, kroky 13–14 na koncertu Mozzarella Jazz Trio. Ukázkový CSV soubor má datum 7. 3. 2027 a vstupné 4 500 Kč, takže honorář vyjde 3 600 Kč.
+## TS-02 Výjimka: T-7 bez odpovědi, náhrada se nenajde → zrušení – PROŠEL
 
-## TS-02 Výjimka: kapela nepotvrdí účast v T-7, náhrada se nenajde → zrušení
-
-| # | Akce | Očekávaný výsledek | Automaticky | Skutečný výsledek (ručně) |
+| # | Akce | Očekávaný výsledek | Skutečný výsledek | Ověřil tým |
 |---|---|---|---|---|
-| 1 | Koncert The Pepperonis (Sjednáno, ~40 osob) | – | seed | |
-| 2 | Přejít na 11. 3. 09:00 | E-mail kapele s žádostí T-7; kapela nereaguje | AC-06 | |
-| 3 | Přejít na 12. 3. 09:00 | Milník Bez odpovědi, upozornění koordinátorovi, štítek „Vyžaduje akci: Zajistit náhradní kapelu“ (AC-06) | AC-06 | |
-| 4 | Detail → Zrušit koncert, vyplnit důvod | Bez důvodu tlačítko neaktivní / chyba | FR-08 bez důvodu | |
-| 5 | Potvrdit zrušení | Zrušeno; hosté s platnou rezervací mají e-mail o zrušení; kapela dostala e-mail se stornem 2 000 Kč; rezervace Zrušená koncertem; veřejná stránka nepřijímá rezervace (AC-08) | AC-08, FR-08 TS-02 | |
+| 1–2 | The Pepperonis, přejít na 11. 3. 09:00 | E-mail T-7 kapele | ✔ E-mail na pepperonis@kapela.example. | |
+| 3 | Přejít na 12. 3. 09:00 | Bez odpovědi, upozornění, „Vyžaduje akci: Zajistit náhradní kapelu“ (AC-06) | ✔ Vše; upozornění je i na stránce Upozornění. | |
+| 4 | Zrušit koncert bez důvodu | Nelze | ✔ Tlačítko neaktivní; náhled storna 2 000 Kč. | |
+| 5 | S důvodem zrušit | Zrušeno; zpráva každému hostovi s platnou rezervací; storno kapele; rezervace Zrušená koncertem; veřejná stránka nepřijímá rezervace (AC-08) | ✔ Počet zpráv „Zpráva o zrušení“ = počet rezervací (14). Storno 2 000 Kč kapele. Žádná rezervace nezůstala Potvrzená. Veřejná stránka: „Koncert je zrušen.“ a neaktivní „Rezervovat“. ([snímek](screenshots/ts02-zruseno.png)) | |
 
-## TS-03 Výjimka: náhradní kapela zajištěna
+## TS-03 Výjimka: náhradní kapela zajištěna – PROŠEL
 
-Kroky 1–3 jako v TS-02. Pak: Detail → „Převést na tuto kapelu“ (Mozzarella Jazz Trio). Koncert je Ke schválení a vznikne dohoda verze 2. Následuje Předat ke schválení, Majitel → Schválit a z odkazu náhradní kapely Potvrdit dohodu. **Očekáváno:** koncert znovu Sjednáno, T-7 „Vyřešeno náhradou“, rezervace zůstaly platné a T-1 se pošle náhradní kapele. **Automaticky:** milniky „TS-03“, „R-08“. **Ručně:** _doplní tým_
+Po výpadku v T-7 (jako TS-02) Koordinátor zvolil „Převést na tuto kapelu“ (Mozzarella Jazz Trio).
 
-## TS-04 Výjimka: plná kapacita a uzávěrka
+**Skutečný výsledek:**
+- ✔ Koncert přešel do stavu Ke schválení a vznikla dohoda verze 2, předvyplněná z původní (honorář 80 %).
+- ✔ Majitel viděl dohodu „verze 2“ a schválil ji.
+- ✔ Náhradní kapela potvrdila dohodu přes odkaz.
+- ✔ Koncert je znovu Sjednáno s Mozzarella Jazz Trio, T-7 má stav „Vyřešeno náhradou“ a počet obsazených míst se nezměnil.
+- ✔ 17. 3. 09:00 odešla žádost T-1 na adresu náhradní kapely.
 
-Kapacita 60, obsazeno 57: rezervace 4 osob je odmítnuta hláškou „Zbývají 3 místa“, rezervace 3 osob projde (AC-10). Po uzávěrce formulář hlásí „Rezervace jsou uzavřeny“ (AC-13) a host už nemůže rezervaci zrušit. **Automaticky:** AC-10, AC-11, AC-13, FR-10. **Ručně:** s demo daty je potřeba nejdřív doplnit rezervace na 57 osob (Telefonická rezervace, max. 8 osob na rezervaci). _doplní tým_
+[Snímek](screenshots/ts03-nahrada-sjednano.png). Ověřil tým: _______
 
-## TS-05 Výjimka: majitel vrátí dohodu / vyúčtování
+## TS-04 Výjimka: plná kapacita a uzávěrka – PROŠEL
 
-Tlačítko „Vrátit“ je bez komentáře neaktivní (AC-04). S komentářem se dohoda vrátí do Návrhu a koordinátor vidí komentář v detailu i v Upozorněních. Totéž platí pro vyúčtování (stav Vráceno, koordinátor opraví a znovu předá). **Automaticky:** AC-04, FR-13 UC03 alt. 5a. **Ručně:** _doplní tým_
+Obsluha doplnila telefonické rezervace na 57 osob a formulář ukázal „Zbývají 3 místa“.
 
-## TS-06 Výjimka: kapela nepotvrdí příjezd v T-1
+**Skutečný výsledek:**
+- ✔ Rezervace 4 osob byla odmítnuta hláškou „Kapacita nestačí. Zbývají 3 místa.“ ([snímek](screenshots/ts04-kapacita.png)).
+- ✔ Rezervace 3 osob prošla a pak se zobrazilo „Koncert je vyprodaný“.
+- ✔ Po 16. 3. 00:00 veřejná stránka hlásí „Rezervace jsou uzavřeny“ (AC-13).
+- ✔ Zrušení rezervace přes odkaz z e-mailu po uzávěrce je odmítnuto („…rezervaci už nelze zrušit online“).
 
-Koncert The Pepperonis: přejít na 11. 3. 10:00, potvrdit T-7 z odkazu, pak přejít na 17. 3. 12:00 bez potvrzení. **Očekáváno:** T-1 Bez odpovědi (AC-07), náhradní kapela se nenabízí, jen zrušení (storno 2 000 Kč). **Automaticky:** AC-07, „po T-1 BEZ_ODPOVEDI není nabídnuta náhradní kapela“. **Ručně:** _doplní tým_
+Ověřil tým: _______
 
-## Další kontroly
+## TS-05 Výjimka: majitel vrátí dohodu / vyúčtování – PROŠEL
 
-| Kontrola | Očekávání | Automaticky | Ručně |
+**Dohoda** (Sýrová Pětka, prověřena → termín 23. 4. → předána ke schválení):
+- ✔ „Vrátit k úpravě“ je bez komentáře neaktivní (AC-04).
+- ✔ S komentářem se koncert vrátil do stavu Prověřeno a koordinátor vidí „Majitel dohodu vrátil s komentářem: …“, a to v detailu i v Upozorněních ([snímek](screenshots/ts05-dohoda-vracena.png)).
+
+**Vyúčtování** (Mozzarella Jazz Trio):
+- ✔ Import ukázkového CSV: vstupné 4 500, tržba 12 500, honorář 3 600 Kč.
+- ✔ Druhý import vyvolal potvrzení „Přepsat dříve importovaná data?“.
+- ✔ „Vrátit s komentářem“ je bez komentáře neaktivní.
+- ✔ Po vrácení koordinátor vidí komentář, doplnil suroviny a znovu předal. Majitel schválil a stav je Vyúčtováno.
+
+Ověřil tým: _______
+
+## TS-06 Výjimka: kapela nepotvrdí příjezd v T-1 – PROŠEL
+
+T-7 potvrzeno 11. 3. 10:00, pak přechod na 17. 3. 12:00.
+
+**Skutečný výsledek:**
+- ✔ T-1 má stav „Bez odpovědi“ (AC-07).
+- ✔ Zobrazilo se „Náhradní kapelu už nelze zajistit – rozhodněte o zrušení koncertu“ a tlačítko „Převést na tuto kapelu“ chybí.
+- ✔ Náhled storna je 2 000 Kč.
+- ✔ Odkaz T-1 po lhůtě hlásí „Lhůta pro potvrzení vypršela, kontaktujte koordinátora“.
+
+[Snímek](screenshots/ts06-t1-bez-odpovedi.png). Ověřil tým: _______
+
+## Další kontroly – PROŠLY
+
+| Kontrola | Očekávání | Skutečný výsledek | Ověřil tým |
 |---|---|---|---|
-| NFR-01 šířka 360 px | Všechny obrazovky použitelné bez vodorovného posunu stránky (tabulky se posouvají uvnitř) | – | _doplní tým_ |
-| AC-19 | Role Kuchyně → `#/dohoda/<id>` zobrazí „Přístup odepřen“ | AC-19 (doména + UI) | |
-| AC-20 | Přejít na datum ≥ 31 dní po koncertu, 03:00 → údaje hostů „anonymizováno“ | AC-20 | |
-| FR-12 Zpožděné | Koncert Mozzarella: po 8. 3. 22:00 bez uzavření se zobrazí štítek „Zpožděné“ | FR-12 test | |
+| AC-19 | Role Kuchyně → `#/dohoda/<id>` → „Přístup odepřen“ | ✔ | |
+| FR-12 Zpožděné | Mozzarella po 8. 3. 22:01 bez uzavření → štítek „Zpožděné“ | ✔ Štítek je v Přehledu koncertů. | |
+| AC-20 | 7. 4. 2027 03:00 (31 dní po koncertu 7. 3.) → osobní údaje anonymizovány | ✔ V rezervacích je „anonymizováno“ a původní jména zmizela. | |
+| NFR-01 | Šířka 360 px bez vodorovného posunu: Přehled, Detail, Telefonická rezervace, Seznamy hostů, veřejná stránka | ✔ Po opravě E-1 ([snímek veřejné stránky](screenshots/nfr01-360px-verejna-stranka.png)). Tabulky se posouvají uvnitř svého rámečku. | |

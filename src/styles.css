@@ -127,6 +127,8 @@ textarea { min-height: 4.5rem; }
 .stitek.NESJEDNANO, .stitek.ZRUSENO, .stitek.BEZ_ODPOVEDI, .stitek.ODMITNUTA, .stitek.zpozdene, .stitek.ZRUSENA_KONCERTEM, .stitek.ZRUSENA_HOSTEM, .stitek.VRACENO { background: #fbe1de; color: var(--err); }
 .stitek.KE_SCHVALENI, .stitek.ODESLANO_K_PODPISU, .stitek.CEKA, .stitek.KE_KONTROLE, .stitek.ODESLANA { background: #fdf0d5; color: #7a4f0c; }
 .stitek.akce { background: var(--accent); color: #fff; }
+/* NFR-01: dlouhé štítky (název úlohy TO-BE) se musí zalomit i na 360 px (nalezeno E2E testem) */
+.stitek.akce { white-space: normal; max-width: 100%; }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
 th, td { text-align: left; padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
