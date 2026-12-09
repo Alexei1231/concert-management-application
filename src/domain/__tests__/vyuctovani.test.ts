@@ -58,6 +58,9 @@ describe('FR-12 Sestavit vyúčtování koncertu', () => {
     expect(jine).toEqual({ ok: false, chyba: 'Soubor obsahuje jiné datum než koncert' });
     expect(parsovatPokladnu('datum;typ;castka\n2027-03-20;VSTUPNE;-5', '2027-03-20').ok).toBe(false);
     expect(parsovatPokladnu('2027-03-20;VSTUPNE;5', '2027-03-20').ok).toBe(false);
+    // soubor uložený z Excelu začíná znakem BOM
+    const sBom = String.fromCharCode(0xfeff) + ['datum;typ;castka', '2027-03-20;TRZBA;10', ''].join(String.fromCharCode(13, 10));
+    expect(parsovatPokladnu(sBom, '2027-03-20')).toEqual({ ok: true, data: { vstupne: 0, trzba: 10 } });
   });
 
   it('FR-12: varování, když se částka výplaty liší od honoráře', () => {

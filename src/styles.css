@@ -1,0 +1,171 @@
+/* Responzivní styl (NFR-01: použitelné od 360 px). */
+:root {
+  --bg: #f6f3ee;
+  --panel: #ffffff;
+  --text: #1f1d1a;
+  --muted: #6b655d;
+  --line: #e2ddd5;
+  --accent: #b5361f;
+  --accent-dark: #8e2816;
+  --ok: #2f7d4a;
+  --warn: #b7791f;
+  --err: #b42318;
+  --info: #2c5d8f;
+  --radius: 8px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+a { color: var(--info); }
+h1 { font-size: 1.45rem; margin: 0 0 0.75rem; }
+h2 { font-size: 1.15rem; margin: 0 0 0.6rem; }
+h3 { font-size: 1rem; margin: 0.6rem 0 0.4rem; }
+p { margin: 0.3rem 0 0.6rem; }
+
+.lista {
+  background: #2a2420;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+.lista a { color: #fff; }
+.lista .znacka { font-weight: 700; color: #ffd8a8; text-decoration: none; margin-right: auto; }
+.lista select, .lista input { font-size: 0.9rem; }
+.lista .skupina { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.lista button { padding: 0.25rem 0.55rem; font-size: 0.85rem; }
+.cas { background: #3d3530; border-radius: var(--radius); padding: 0.35rem 0.6rem; }
+.cas strong { color: #ffd8a8; }
+
+.navigace {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+.navigace a {
+  padding: 0.6rem 0.7rem;
+  text-decoration: none;
+  color: var(--text);
+  border-bottom: 3px solid transparent;
+  font-size: 0.95rem;
+}
+.navigace a.active { border-bottom-color: var(--accent); font-weight: 600; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.panel.zvyrazneny { border-left: 4px solid var(--accent); }
+.mrizka { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+button, .tlacitko {
+  font: inherit;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button:hover:not(:disabled), .tlacitko:hover { background: var(--accent-dark); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.druhotne, .tlacitko.druhotne { background: #ece7df; color: var(--text); }
+button.druhotne:hover:not(:disabled) { background: #ddd6cb; }
+button.nebezpecne { background: var(--err); }
+.akce { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+
+label { display: block; font-weight: 600; font-size: 0.9rem; margin: 0.6rem 0 0.2rem; }
+label.radek { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 400; }
+input[type='text'], input[type='email'], input[type='tel'], input[type='number'], input[type='date'],
+input[type='time'], input[type='datetime-local'], select, textarea {
+  font: inherit;
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #cfc8bd;
+  border-radius: 6px;
+  background: #fff;
+}
+textarea { min-height: 4.5rem; }
+.chybne input, .chybne textarea, .chybne select, input.chybne, textarea.chybne { border-color: var(--err); background: #fff5f4; }
+.napoveda { color: var(--muted); font-size: 0.85rem; }
+.pole-chyba { color: var(--err); font-size: 0.85rem; margin-top: 0.15rem; }
+.dva-sloupce { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.hlaska { padding: 0.6rem 0.8rem; border-radius: 6px; margin: 0.6rem 0; }
+.hlaska.chyba { background: #fde8e6; color: var(--err); }
+.hlaska.ok { background: #e5f3ea; color: var(--ok); }
+.hlaska.info { background: #e7eff8; color: var(--info); }
+.hlaska.varovani { background: #fdf2dc; color: #7a4f0c; }
+
+.stitek {
+  display: inline-block;
+  font-size: 0.78rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #ece7df;
+  color: var(--text);
+  white-space: nowrap;
+  font-weight: 600;
+}
+.stitek.SJEDNANO, .stitek.POTVRZENO, .stitek.UZAVRENO, .stitek.VYUCTOVANO, .stitek.PODEPSANA, .stitek.POTVRZENA { background: #e0f0e5; color: var(--ok); }
+.stitek.NESJEDNANO, .stitek.ZRUSENO, .stitek.BEZ_ODPOVEDI, .stitek.ODMITNUTA, .stitek.zpozdene, .stitek.ZRUSENA_KONCERTEM, .stitek.ZRUSENA_HOSTEM, .stitek.VRACENO { background: #fbe1de; color: var(--err); }
+.stitek.KE_SCHVALENI, .stitek.ODESLANO_K_PODPISU, .stitek.CEKA, .stitek.KE_KONTROLE, .stitek.ODESLANA { background: #fdf0d5; color: #7a4f0c; }
+.stitek.akce { background: var(--accent); color: #fff; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+th, td { text-align: left; padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 0.82rem; }
+.tabulka { overflow-x: auto; }
+td.cislo, th.cislo { text-align: right; white-space: nowrap; }
+
+dl.udaje { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.9rem; margin: 0; }
+dl.udaje dt { color: var(--muted); }
+dl.udaje dd { margin: 0; }
+
+.osa { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.4rem 0 0.8rem; padding: 0; list-style: none; }
+.osa li { font-size: 0.78rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: #ece7df; color: var(--muted); }
+.osa li.hotovo { background: #e0f0e5; color: var(--ok); }
+.osa li.aktualni { background: var(--accent); color: #fff; font-weight: 600; }
+
+.zprava { border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
+.zprava:last-child { border-bottom: 0; }
+.zprava .hlavicka { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-size: 0.85rem; color: var(--muted); }
+.zprava .predmet { font-weight: 600; margin: 0.15rem 0; }
+
+.verejna { max-width: 640px; }
+.velke-cislo { font-size: 2rem; font-weight: 700; }
+.casovace { font-size: 0.85rem; color: #ddd; }
+.casovace button { margin-left: 0.3rem; }
+
+@media (max-width: 600px) {
+  main { padding: 0.75rem 16px; }
+  .panel { padding: 0.8rem; }
+  .lista { padding: 0.5rem 16px; }
+  .navigace { padding: 0 8px; }
+  dl.udaje { grid-template-columns: 1fr; }
+  dl.udaje dt { margin-top: 0.3rem; }
+  .skryt-mobil { display: none; }
+}
+
+@media print {
+  .lista, .navigace, .netisknout { display: none !important; }
+  body, :root { background: #fff; }
+  main { max-width: none; padding: 0; }
+  .panel { border: 0; padding: 0; }
+}

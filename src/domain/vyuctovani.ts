@@ -53,8 +53,7 @@ export interface DataPokladny {
 
 /** FR-12, IF-03 – parsování CSV z pokladního systému (oddělovač ';', hlavička datum;typ;castka). */
 export function parsovatPokladnu(csv: string, datumKoncertu: string): { ok: true; data: DataPokladny } | { ok: false; chyba: string } {
-  const radky = csv
-    .replace(/^﻿/, '')
+  const radky = (csv.charCodeAt(0) === 0xfeff ? csv.slice(1) : csv) // BOM z Excelu
     .split(/\r?\n/)
     .map((r) => r.trim())
     .filter((r) => r.length > 0);
